@@ -2,35 +2,37 @@ name: Metrics
 
 on:
   schedule:
-    - cron: "0 */12 * * *"   # roda a cada 12 horas
-  workflow_dispatch:          # permite rodar manualmente
+    - cron: "0 6 * * *"   # todo dia às 03:00 de Brasília
+  workflow_dispatch:       # permite rodar manualmente na aba Actions
   push:
-    branches:
-      - main
+    branches: ["main"]
 
 jobs:
-  update-stats:
+  github-metrics:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: lowlighter/metrics@latest
         with:
-          node-version: "20"
+          token: ${{ secrets.METRICS_TOKEN }}
+          user: brsenax
+          filename: github-metrics.svg
 
-      - name: Gerar SVG de stats
-        env:
-          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
-        run: node scripts/generate-stats.js
+          # Visual
+          template: classic
+          base: header, repositories
+          config_timezone: America/Sao_Paulo
+          config_octicon: yes
 
-      - name: Commit e push do SVG atualizado
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add github-metrics.svg
-          git diff --staged --quiet || git commit -m "chore: atualiza stats do GitHub"
-          git push
+          # Linguagens mais usadas
+          plugin_languages: yes
+          plugin_languages_sections: most-used
+          plugin_languages_details: percentage
+          plugin_languages_limit: 6
+          plugin_languages_threshold: 2%
+          plugin_languages_ignored: html, css, jupyter notebook
+
+          # Calendário de contribuições (últimos 6 meses)
+          plugin_isocalendar: yes
+          plugin_isocalendar_duration: half-year
