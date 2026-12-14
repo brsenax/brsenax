@@ -36,7 +36,7 @@
 ## 📊 GitHub Metrics
 
 <p align="center">
-  <img src="./github-metrics.svg" alt="GitHub Metrics de brsenax" />
+  <img src="./github-metrics.svg" alt="Métricas do GitHub de brsenax" width="100%">
 </p>
 
 <p align="center">
